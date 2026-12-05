@@ -1,0 +1,50 @@
+# Checks every push to dev and main, and every pull request, on a Windows runner: the app talks
+# to WMI, NVML and the Win32 shell, so it only builds for Windows.
+#
+# No deployment here: pc-sensors is a desktop app, so there is no server to put it on. The release
+# build of every run is uploaded as an artifact (pc-sensors.exe), which is what a deployment would
+# publish.
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: ci-windows-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ci-windows-
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Tests
+        run: cargo test --locked
+
+      - name: Release build
+        run: cargo build --locked --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc-sensors-${{ github.sha }}
+          path: target/release/pc-sensors.exe
+          if-no-files-found: error

@@ -1,0 +1,13 @@
+[package]
+name = "pc-sensors"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+eframe = "0.38.0"
+image = { version = "0.25", default-features = false, features = ["png"] }
+nvml-wrapper = "0.13.0"
+serde = { version = "1.0.229", features = ["derive"] }
+sysinfo = "0.40.5"
+windows-sys = { version = "0.101.0", features = ["Win32_UI_Shell", "Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
+wmi = "0.18.4"
