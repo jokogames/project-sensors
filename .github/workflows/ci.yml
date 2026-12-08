@@ -1,35 +1,45 @@
-# Checks every push to dev and main, and every pull request, on a Windows runner: the app talks
-# to WMI, NVML and the Win32 shell, so it only builds for Windows.
-#
-# No deployment here: pc-sensors is a desktop app, so there is no server to put it on. The release
-# build of every run is uploaded as an artifact (pc-sensors.exe), which is what a deployment would
-# publish.
 name: CI
+
+# Runs only on a version tag (v*): checks and builds the Windows executable (the app talks to WMI,
+# NVML and the Win32 shell, so it only builds for Windows) and keeps it as an artifact.
+#
+# No Deploy job yet: publishing pc-sensors.exe on a download page is still to be set up
+# (docs/decisions.md).
 
 on:
   push:
-    branches: [main, dev]
-  pull_request:
-  workflow_dispatch:
+    tags: ["v*"]
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  check:
+  build:
+    name: Build
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v5
+      - name: Checkout
+        uses: actions/checkout@v5
 
-      - uses: actions/cache@v4
+      - name: Cache cargo
+        uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             target
-          key: ci-windows-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: ci-windows-
+          key: build-windows-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: build-windows-
+
+      - name: Check the tag matches Cargo.toml
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in Cargo.toml."
+            exit 1
+          fi
 
       - name: Format
         run: cargo fmt --check
@@ -43,8 +53,9 @@ jobs:
       - name: Release build
         run: cargo build --locked --release
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload the executable
+        uses: actions/upload-artifact@v4
         with:
-          name: pc-sensors-${{ github.sha }}
+          name: pc-sensors
           path: target/release/pc-sensors.exe
           if-no-files-found: error

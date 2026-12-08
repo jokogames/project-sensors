@@ -15,7 +15,7 @@ L'écran cible fait 1366×768. Le bandeau du haut est compact pour que l'essenti
 Lire les MSR demande un pilote noyau (voir [sensors.md](sensors.md)). On n'en embarque pas : WinRing0 est sur la liste noire des pilotes vulnérables de Microsoft, et installer un pilote est une décision de l'utilisateur. Si LibreHardwareMonitor tourne, ses sondes sont reprises automatiquement. Une intégration directe de PawnIO (le pilote signé que LHM utilise désormais) reste possible.
 
 ## Pas de déploiement automatique
-La règle commune à tous les repos est pour l'instant : une CI, sans déploiement. Pour une application de bureau, « déployer » voudrait dire publier l'exe (release GitHub ou page de téléchargement sur primo-ideas.xyz/project-sensors). Ce n'est pas encore décidé.
+La CI ne tourne que sur un tag et se limite pour l'instant à vérifier et construire l'exe. Le déploiement attendu (page de téléchargement sur primo-ideas.xyz/project-sensors, comme pour direct-cast) n'est pas encore en place.
 
 ## Données en `HashMap<String, Variant>`
 Les requêtes WMI sont lues dans des maps génériques, avec les helpers `s`, `u` et `f`, plutôt que dans des structs serde. Les `uint64` de WMI arrivent sous forme de chaînes, et des propriétés manquent selon les machines : les maps tolèrent ces deux cas.
