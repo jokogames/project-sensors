@@ -23,6 +23,6 @@ cargo test
 
 ## CI
 
-`.github/workflows/ci.yml` ne tourne que sur un tag `v*` (rien sur les push de branche ni les pull requests). Son job **Build** (`windows-latest`) vérifie que le tag correspond à la version de `Cargo.toml`, lance fmt, clippy, les tests et la build release, puis garde `pc-sensors.exe` comme artefact.
+`.github/workflows/ci.yml` ne tourne que sur un tag `v*` (rien sur les push de branche ni les pull requests). Son job **Build** (`windows-latest`) vérifie que le tag correspond à la version de `Cargo.toml`, lance fmt, clippy, les tests et la build release, puis garde `pc-sensors.exe` comme artefact. Son job **Deploy** publie la release GitHub et la page de téléchargement (voir [deploy.md](deploy.md)).
 
-Cycle de travail : une seule branche, `main`, sur laquelle on commite directement. Publier une version : monter `version` dans `Cargo.toml`, commiter, puis `git tag v<version>` et `git push origin v<version>`. Il n'y a pas encore de job de déploiement (voir [decisions.md](decisions.md)).
+Cycle de travail : une seule branche, `main`, sur laquelle on commite directement. Publier une version : monter `version` dans `Cargo.toml`, commiter, puis `git tag v<version>` et `git push origin v<version>`.
