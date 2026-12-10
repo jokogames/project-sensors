@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PC Sensors</title>
-<meta name="description" content="Panel Windows qui affiche les infos détaillées du PC, températures en tête.">
+<meta name="description" content="PC Sensors: a Windows panel that shows all of your PC hardware, temperatures first. / Panel Windows qui montre tout le matériel du PC.">
+<script src="/shared/joko.js"></script>
 <style>
   :root {
     --bg: #0b1014;
@@ -78,30 +79,40 @@
   .joko { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; color: var(--text); text-decoration: none; }
   .joko-name { font-size: 1.6rem; font-weight: 800; letter-spacing: .08em; }
   .joko-sub { font-size: .75rem; letter-spacing: .3em; color: var(--muted); margin-top: .2rem; }
+  .lang-switch { position: absolute; top: 1rem; right: 1rem; }
 </style>
 </head>
 <body>
+<button type="button" class="lang-switch" data-joko-lang>EN</button>
 <main>
   <div class="brand">
     <div class="logo" aria-hidden="true"></div>
     <h1>PC Sensors</h1>
   </div>
-  <p class="tagline">Panel Windows qui montre tout le matériel de ton PC, avec les températures en tête.</p>
+  <p class="tagline">
+    <span lang="en">A Windows panel that shows all of your PC's hardware, temperatures first.</span>
+    <span lang="fr">Panel Windows qui montre tout le matériel de ton PC, avec les températures en tête.</span>
+  </p>
 
   <section class="card download">
-    <a class="btn" href="https://github.com/jokogames/project-sensors/releases/latest/download/pc-sensors.exe">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>
-      Télécharger pour Windows
-    </a>
+    <div data-joko-downloads data-repo="project-sensors" data-app="pc-sensors">
+      <a class="btn" href="https://github.com/jokogames/project-sensors/releases/latest">GitHub</a>
+    </div>
     <div class="meta">
-      Version <strong>__VERSION__</strong> · __SIZE__ · publiée le __DATE__<br>
-      Windows 10 ou 11, 64 bits, sans installation
+      Version <strong data-joko-version>__VERSION__</strong> · <span data-joko-date>__DATE__</span><br>
+      <span lang="en">Windows 10 or 11, 64-bit. The installer keeps it up to date; the plain .exe runs without installing.</span>
+      <span lang="fr">Windows 10 ou 11, 64 bits. L'installeur le garde à jour ; le .exe seul tourne sans installation.</span>
     </div>
   </section>
 
   <section class="card">
-    <h2>Ce que tu y vois</h2>
-    <ul>
+    <h2><span lang="en">What you see</span><span lang="fr">Ce que tu y vois</span></h2>
+    <ul lang="en">
+      <li>One gauge per temperature sensor, green, orange or red, with its curve over the last two minutes.</li>
+      <li>The load of the processor, the memory, the graphics card and its VRAM.</li>
+      <li>System, motherboard, processor, memory modules, disks and their health, network, audio and devices.</li>
+    </ul>
+    <ul lang="fr">
       <li>Une jauge par sonde de température, verte, orange ou rouge, avec sa courbe des deux dernières minutes.</li>
       <li>La charge du processeur, de la mémoire, de la carte graphique et de sa VRAM.</li>
       <li>Système, carte mère, processeur, barrettes de mémoire, disques et leur santé, réseau, audio et périphériques.</li>
@@ -109,18 +120,17 @@
   </section>
 
   <section class="card">
-    <h2>Pour avoir toutes les températures</h2>
-    <ul>
+    <h2><span lang="en">To get every temperature</span><span lang="fr">Pour avoir toutes les températures</span></h2>
+    <ul lang="en">
+      <li>The NVIDIA graphics card and the thermal zones show up at once.</li>
+      <li>Disks need administrator rights: the “Restart as admin” button.</li>
+      <li>The processor and the motherboard come from <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor">LibreHardwareMonitor</a>: start it as administrator and the panel finds its sensors by itself.</li>
+    </ul>
+    <ul lang="fr">
       <li>La carte graphique NVIDIA et les zones thermiques s'affichent tout de suite.</li>
-      <li>Les disques demandent les droits administrateur : bouton « Relancer en administrateur ».</li>
+      <li>Les disques demandent les droits administrateur : bouton « Relancer en admin ».</li>
       <li>Le processeur et la carte mère viennent de <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor">LibreHardwareMonitor</a> : lance-le en administrateur et le panel trouve ses sondes tout seul.</li>
     </ul>
-  </section>
-
-  <section class="card">
-    <h2>Vérifier le fichier</h2>
-    <p class="meta">SHA-256 de <code>pc-sensors.exe</code> :</p>
-    <p class="hash"><code>__SHA256__</code></p>
   </section>
 
   <footer>
@@ -128,7 +138,7 @@
       <span class="joko-name">JOKO</span>
       <span class="joko-sub">games</span>
     </a>
-    <a href="https://github.com/jokogames/project-sensors">Code source sur GitHub</a>
+    <a href="https://github.com/jokogames/project-sensors"><span lang="en">Source code on GitHub</span><span lang="fr">Code source sur GitHub</span></a>
   </footer>
 </main>
 </body>

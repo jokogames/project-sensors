@@ -2,8 +2,10 @@
 
 mod collector;
 mod elevation;
+mod lang;
 mod model;
 mod ui;
+mod update;
 mod wmi_info;
 
 /// `pc-sensors --dump` : imprime l'inventaire et les températures dans la console.
@@ -49,6 +51,8 @@ fn dump() {
 }
 
 fn main() -> eframe::Result {
+    update::on_launch();
+    update::look_in_background();
     if std::env::args().any(|a| a == "--dump") {
         dump();
         return Ok(());
@@ -57,7 +61,7 @@ fn main() -> eframe::Result {
     let full_page = std::env::args().any(|a| a == "--screenshot");
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
-            .with_title("PC Sensors — informations matérielles")
+            .with_title(lang::tr("PC Sensors — informations matérielles"))
             .with_inner_size(if full_page {
                 [1366.0, 1500.0]
             } else {

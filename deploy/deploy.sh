@@ -1,22 +1,21 @@
 #!/usr/bin/env bash
-# Publishes the PC Sensors download page at https://<host>/project-sensors/. The executable itself
-# is served by the GitHub release (releases/latest/download/pc-sensors.exe); the page only shows
-# its version, size and SHA-256. Run by the CI on a version tag; works by hand as well.
+# Publishes the PC Sensors page at https://<host>/sensors/. The app is downloaded from the GitHub
+# release; the page lists its files through the site's /shared/joko.js. Run by the CI on a version
+# tag; works by hand as well.
+# The old address, /project-sensors/, is no longer a folder: jokogames.com's Rails app redirects it here.
 #
-#   deploy/deploy.sh --host <host> --exe <path to pc-sensors.exe> --version <x.y.z>
+#   deploy/deploy.sh --host <host> --version <x.y.z>
 #                    [--user <user>]          default root
 #                    [--key <private key>]    default ~/.ssh/id_ed25519
 #                    [--stage-only]           build the page into target/site, upload nothing
 #
-# The machine needs only Apache serving /var/www/html at the site root; the first run creates the
-# project's directory. The host and the user are always given on the command line, never written here.
+# The host is always given on the command line, never written here.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 host=
 user=root
 key="$HOME/.ssh/id_ed25519"
-exe=
 version=
 stage_only=false
 while (($#)); do
@@ -24,7 +23,6 @@ while (($#)); do
         --host) shift; host="$1" ;;
         --user) shift; user="$1" ;;
         --key) shift; key="$1" ;;
-        --exe) shift; exe="$1" ;;
         --version) shift; version="$1" ;;
         --stage-only) stage_only=true ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
@@ -35,25 +33,18 @@ done
 say() { printf '\033[36m==> %s\033[0m\n' "$*"; }
 die() { echo "error: $*" >&2; exit 1; }
 
-[[ -f "$exe" ]] || die "no executable at '$exe' (--exe)"
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] || die "--version must look like 1.2.3"
 if ! $stage_only; then
-    [[ -n "$host" ]] || die "--host is required"
+    [[ -n "$host" && -n "$user" ]] || die "--host and --user are required"
     [[ -f "$key" ]] || die "no SSH key at $key (--key)"
 fi
 
-web_dir=/var/www/html/project-sensors
+web_dir=/var/www/html/sensors
 stage=target/site
-
 say "staging the page"
 rm -rf "$stage"
 mkdir -p "$stage"
-size=$(awk -v b="$(wc -c < "$exe")" 'BEGIN { printf "%.1f Mo", b / 1048576 }')
-sha=$(sha256sum "$exe" | cut -d ' ' -f 1)
-sed -e "s|__VERSION__|$version|g" \
-    -e "s|__SIZE__|$size|g" \
-    -e "s|__SHA256__|$sha|g" \
-    -e "s|__DATE__|$(date -u +%Y-%m-%d)|g" \
+sed -e "s|__VERSION__|$version|g" -e "s|__DATE__|$(date -u +%Y-%m-%d)|g" \
     deploy/site/index.html > "$stage/index.html"
 if $stage_only; then
     say "staged, nothing uploaded: $stage"
@@ -62,16 +53,19 @@ fi
 
 ssh_opts=(-i "$key" -o BatchMode=yes -o ConnectTimeout=20)
 remote="$user@$host"
-
 say "uploading to $host"
 ssh "${ssh_opts[@]}" "$remote" "install -d -m 755 $web_dir"
 scp "${ssh_opts[@]}" "$stage/index.html" "$remote:$web_dir/.index.html.new"
-# A rename is atomic: a visitor gets either the old page or the new one.
-ssh "${ssh_opts[@]}" "$remote" "chmod 644 $web_dir/.index.html.new && mv -f $web_dir/.index.html.new $web_dir/index.html"
+# A rename is atomic: a visitor gets either the old page or the new one. The executable the page
+# once served itself is gone: the release has it.
+ssh "${ssh_opts[@]}" "$remote" "chmod 644 $web_dir/.index.html.new && mv -f $web_dir/.index.html.new $web_dir/index.html && rm -f $web_dir/*.exe && rm -rf /var/www/html/project-sensors"
 
-url="https://$host/project-sensors/"
+url="https://$host/sensors/"
 say "checking $url"
 code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
 [[ "$code" == 200 ]] || die "the page answered $code"
 curl -s "$url" | grep -q "$version" || die "the page does not show version $version"
+old=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "https://$host/project-sensors/")
+echo "    old address: $old"
+[[ "$old" == "301 $url" ]] || echo "warning: /project-sensors/ does not redirect to $url yet (jokogames.com's own release does it)" >&2
 printf '\033[32mPC Sensors %s is online at %s\033[0m\n' "$version" "$url"

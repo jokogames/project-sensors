@@ -5,6 +5,7 @@
 //!   hero    — circular gauges: every temperature sensor, then CPU / RAM / GPU / VRAM load
 //!   3 columns of cards grouping static inventory with live values.
 
+use crate::lang::{t, tr};
 use std::f32::consts::PI;
 
 use eframe::egui::{
@@ -137,7 +138,7 @@ fn detail<'a>(c: &'a Component, key: &str) -> &'a str {
     c.details
         .iter()
         .find(|(k, _)| k == key)
-        .map(|(_, v)| v.as_str())
+        .map(|(_, v)| crate::lang::tr(v.as_str()))
         .unwrap_or("")
 }
 
@@ -153,7 +154,7 @@ fn card(ui: &mut Ui, icon: &str, title: &str, right: Option<RichText>, add: impl
             ui.horizontal(|ui| {
                 ui.label(RichText::new(icon).size(16.0).color(ACCENT));
                 ui.label(
-                    RichText::new(title.to_uppercase())
+                    RichText::new(tr(title).to_uppercase())
                         .size(12.5)
                         .strong()
                         .color(MUTED),
@@ -175,7 +176,7 @@ fn kv(ui: &mut Ui, k: &str, v: impl Into<RichText>) {
         return;
     }
     ui.horizontal(|ui| {
-        ui.label(RichText::new(k).color(MUTED));
+        ui.label(RichText::new(tr(k)).color(MUTED));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.add(egui::Label::new(v).truncate());
         });
@@ -184,7 +185,7 @@ fn kv(ui: &mut Ui, k: &str, v: impl Into<RichText>) {
 
 /// Title line of an item inside a card.
 fn item_title(ui: &mut Ui, text: &str) {
-    ui.add(egui::Label::new(RichText::new(text).size(14.5).strong().color(TEXT)).truncate());
+    ui.add(egui::Label::new(RichText::new(tr(text)).size(14.5).strong().color(TEXT)).truncate());
 }
 
 fn sub(ui: &mut Ui, text: &str) {
@@ -204,14 +205,14 @@ fn badge(ui: &mut Ui, text: &str, color: Color32) {
         .corner_radius(CornerRadius::from(6u8))
         .inner_margin(Margin::symmetric(6, 1))
         .show(ui, |ui| {
-            ui.label(RichText::new(text).small().strong().color(color));
+            ui.label(RichText::new(tr(text)).small().strong().color(color));
         });
 }
 
 /// Slim custom progress bar with label above it.
 fn meter(ui: &mut Ui, label: &str, value: &str, frac: f32, color: Color32) {
     ui.horizontal(|ui| {
-        ui.label(RichText::new(label).color(MUTED));
+        ui.label(RichText::new(tr(label)).color(MUTED));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.label(RichText::new(value).strong());
         });
@@ -276,7 +277,7 @@ fn gauge(
         resp
     })
     .inner
-    .on_hover_text(format!("{caption}\n{caption2}"));
+    .on_hover_text(format!("{}\n{}", tr(caption), tr(caption2)));
 }
 
 fn sparkline(ui: &mut Ui, st: &TempStats, color: Color32, width: f32) {
@@ -408,20 +409,25 @@ impl SensorsApp {
             ui.add_space(18.0);
             badge(
                 ui,
-                &format!("⏱ allumé depuis {}", fmt_uptime(s.live.uptime_s)),
+                &format!(
+                    "⏱ {} {}",
+                    t("up for", "allumé depuis"),
+                    fmt_uptime(s.live.uptime_s)
+                ),
                 ACCENT,
             );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if s.is_admin {
                     badge(ui, "🛡 ADMINISTRATEUR", GREEN);
                 } else {
-                    let b = egui::Button::new(RichText::new("🛡 Relancer en admin").color(ORANGE))
-                        .fill(ORANGE.gamma_multiply(0.12))
-                        .stroke(Stroke::new(1.0, ORANGE.gamma_multiply(0.5)))
-                        .corner_radius(CornerRadius::from(8u8));
+                    let b =
+                        egui::Button::new(RichText::new(tr("🛡 Relancer en admin")).color(ORANGE))
+                            .fill(ORANGE.gamma_multiply(0.12))
+                            .stroke(Stroke::new(1.0, ORANGE.gamma_multiply(0.5)))
+                            .corner_radius(CornerRadius::from(8u8));
                     if ui
                         .add(b)
-                        .on_hover_text("Débloque les températures des disques (SMART)")
+                        .on_hover_text(tr("Débloque les températures des disques (SMART)"))
                         .clicked()
                     {
                         if elevation::relaunch_as_admin() {
@@ -430,7 +436,7 @@ impl SensorsApp {
                         self.elevate_error = true;
                     }
                     if self.elevate_error {
-                        ui.label(RichText::new("élévation refusée").small().color(ORANGE));
+                        ui.label(RichText::new(tr("élévation refusée")).small().color(ORANGE));
                     }
                 }
             });
@@ -452,7 +458,7 @@ fn hero(ui: &mut Ui, s: &Shared) {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("🌡").size(15.0).color(ACCENT));
                 ui.label(
-                    RichText::new("TEMPÉRATURES")
+                    RichText::new(tr("TEMPÉRATURES"))
                         .size(12.5)
                         .strong()
                         .color(MUTED),
@@ -468,16 +474,16 @@ fn hero(ui: &mut Ui, s: &Shared) {
                     } else if c == ORANGE {
                         "chaud"
                     } else {
-                        "tout est au frais"
+                        tr("tout est au frais")
                     };
                     badge(ui, &format!("max {:.0} °C · {state}", hot.celsius), c);
                 }
                 // Missing sources, condensed: full text on hover.
                 for n in &live.notes {
                     let short = if n.starts_with("Température du CPU") {
-                        "ⓘ CPU : lancer LibreHardwareMonitor"
+                        tr("ⓘ CPU : lancer LibreHardwareMonitor")
                     } else if n.contains("SMART") {
-                        "ⓘ Disques : droits admin requis"
+                        tr("ⓘ Disques : droits admin requis")
                     } else {
                         "ⓘ"
                     };
@@ -521,7 +527,7 @@ min {:.0} °C · max {:.0} °C",
                     });
                 }
                 if live.temps.is_empty() {
-                    ui.label(RichText::new("En attente des sondes…").color(MUTED));
+                    ui.label(RichText::new(tr("En attente des sondes…")).color(MUTED));
                 }
 
                 // Separator, then load gauges.
@@ -625,9 +631,10 @@ fn summary(ui: &mut Ui, s: &Shared) {
             "🗄",
             "RAM",
             format!(
-                "{} {ram_type} · {} barrettes · {ram_speed}",
+                "{} {ram_type} · {} {} · {ram_speed}",
                 human_bytes(s.live.mem_total),
-                ram.len()
+                ram.len(),
+                t("modules", "barrettes")
             ),
         ),
         (
@@ -653,7 +660,7 @@ fn summary(ui: &mut Ui, s: &Shared) {
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = 3.0;
         ui.label(
-            RichText::new("EN UN COUP D'ŒIL")
+            RichText::new(tr("EN UN COUP D'ŒIL"))
                 .size(11.0)
                 .strong()
                 .color(MUTED),
@@ -667,7 +674,7 @@ fn summary(ui: &mut Ui, s: &Shared) {
                         continue;
                     }
                     ui.label(RichText::new(icon).color(ACCENT));
-                    ui.label(RichText::new(k).color(MUTED));
+                    ui.label(RichText::new(tr(k)).color(MUTED));
                     ui.add(egui::Label::new(RichText::new(v).strong()).truncate());
                     ui.end_row();
                 }
@@ -688,9 +695,10 @@ fn column_system(ui: &mut Ui, s: &Shared) {
             sub(
                 ui,
                 &format!(
-                    "{} · {} · installé le {}",
+                    "{} · {} · {} {}",
                     detail(os, "Version"),
                     detail(os, "Architecture"),
+                    t("installed on", "installé le"),
                     detail(os, "Installé le")
                 ),
             );
@@ -698,7 +706,7 @@ fn column_system(ui: &mut Ui, s: &Shared) {
         }
         if let Some(b) = board.first() {
             item_title(ui, &b.name);
-            sub(ui, &format!("Révision {}", detail(b, "Révision")));
+            sub(ui, &format!("{} {}", tr("Révision"), detail(b, "Révision")));
         }
         if let Some(bios) = board.get(1) {
             kv(
@@ -737,8 +745,9 @@ fn column_system(ui: &mut Ui, s: &Shared) {
                 sub(
                     ui,
                     &format!(
-                        "{} cœurs / threads · {} · L2 {} · L3 {}",
+                        "{} {} · {} · L2 {} · L3 {}",
                         detail(c, "Cœurs / Threads"),
+                        t("cores / threads", "cœurs / threads"),
                         detail(c, "Socket"),
                         detail(c, "Cache L2"),
                         detail(c, "Cache L3")
@@ -860,7 +869,10 @@ fn column_gpu_storage(ui: &mut Ui, s: &Shared) {
             let drv = g
                 .and_then(|g| g.driver.clone())
                 .unwrap_or_else(|| detail(gc, "Pilote").to_string());
-            sub(ui, &format!("Pilote {drv} · {}", detail(gc, "Affichage")));
+            sub(
+                ui,
+                &format!("{} {drv} · {}", tr("Pilote"), detail(gc, "Affichage")),
+            );
             for m in find(&s.components, "Écrans") {
                 ui.horizontal(|ui| {
                     ui.label(RichText::new("📺").color(MUTED));
@@ -912,7 +924,7 @@ fn column_gpu_storage(ui: &mut Ui, s: &Shared) {
                     .spacing([10.0, 3.0])
                     .show(ui, |ui| {
                         fn cell(ui: &mut Ui, k: &str, v: Option<String>) {
-                            ui.label(RichText::new(k).small().color(MUTED));
+                            ui.label(RichText::new(tr(k)).small().color(MUTED));
                             ui.label(RichText::new(v.unwrap_or_else(|| "—".into())).strong());
                         }
                         cell(ui, "Cœur", g.clock_core_mhz.map(|c| format!("{c} MHz")));
@@ -979,20 +991,25 @@ fn column_gpu_storage(ui: &mut Ui, s: &Shared) {
                 "{}  {} · {} {}{}",
                 v.mount,
                 if v.name.is_empty() {
-                    "Sans nom"
+                    tr("Sans nom")
                 } else {
                     &v.name
                 },
                 v.fs,
                 v.kind,
-                if v.removable { " · amovible" } else { "" }
+                if v.removable {
+                    t(" · removable", " · amovible")
+                } else {
+                    ""
+                }
             );
             meter(
                 ui,
                 &label,
                 &format!(
-                    "{} libres / {}",
+                    "{} {} / {}",
                     human_bytes(v.available),
+                    t("free", "libres"),
                     human_bytes(v.total)
                 ),
                 p,
@@ -1120,7 +1137,7 @@ fn column_io(
             if !s.devices_loaded {
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label(RichText::new("Énumération…").color(MUTED));
+                    ui.label(RichText::new(tr("Énumération…")).color(MUTED));
                 });
                 return;
             }
@@ -1128,7 +1145,12 @@ fn column_io(
                 let ok = d.status == "OK";
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(d.icon).color(if ok { ACCENT } else { ORANGE }))
-                        .on_hover_text(format!("{} · état : {}", d.category, d.status));
+                        .on_hover_text(format!(
+                            "{} · {} {}",
+                            tr(d.category),
+                            t("status:", "état :"),
+                            d.status
+                        ));
                     let name = RichText::new(&d.name).color(if d.generic { MUTED } else { TEXT });
                     let hover = format!(
                         "{}
@@ -1155,14 +1177,14 @@ fn column_io(
             ui.horizontal(|ui| {
                 ui.checkbox(
                     show_generic,
-                    RichText::new("Entrées génériques / système")
+                    RichText::new(tr("Entrées génériques / système"))
                         .small()
                         .color(MUTED),
                 );
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if ui
-                        .small_button("⟳ Actualiser")
-                        .on_hover_text("Actualisation auto toutes les 10 s")
+                        .small_button(tr("⟳ Actualiser"))
+                        .on_hover_text(tr("Actualisation auto toutes les 10 s"))
                         .clicked()
                     {
                         refresh.store(true, std::sync::atomic::Ordering::Relaxed);
