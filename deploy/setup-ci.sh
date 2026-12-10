@@ -17,3 +17,6 @@ gh secret set DEPLOY_SSH_KEY --repo "$REPO" < "$KEY"
 gh secret set DEPLOY_HOST --repo "$REPO" --body "$HOST"
 gh secret set DEPLOY_USER --repo "$REPO" --body root
 ssh -o BatchMode=yes -i "$KEY" "root@$HOST" true && echo "CI key OK"
+# The failed deployment of the last tag, again, now that the key works.
+run=$(gh run list --repo "$REPO" --event push -L 1 --json databaseId -q ".[0].databaseId")
+gh run rerun "$run" --repo "$REPO" --failed && echo "Deploy started again: gh run watch $run --repo $REPO"
