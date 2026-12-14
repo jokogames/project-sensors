@@ -3,143 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PC Sensors</title>
+<title>PC Sensors · Joko Games</title>
 <meta name="description" content="PC Sensors: a Windows panel that shows all of your PC hardware, temperatures first. / Panel Windows qui montre tout le matériel du PC.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<!-- The site's header, footer and look, shared by every project page (jokogames-com). -->
+<link rel="stylesheet" href="/shared/joko.css">
 <script src="/shared/joko.js"></script>
-<style>
-  :root {
-    --bg: #0b1014;
-    --panel: #121a20;
-    --line: #233039;
-    --text: #e9f0f3;
-    --muted: #93a4ad;
-    --accent: #2fd3b4;
-    --warm: #ffb547;
-    --hot: #ff5f5f;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
-    color: var(--text);
-    background:
-      radial-gradient(60rem 30rem at 15% -10%, rgba(47, 211, 180, .16), transparent 70%),
-      radial-gradient(50rem 30rem at 110% 10%, rgba(255, 181, 71, .10), transparent 70%),
-      var(--bg);
-    display: flex;
-    justify-content: center;
-    padding: 4rem 1.25rem;
-  }
-  main { width: 100%; max-width: 44rem; }
-  .brand { display: flex; align-items: center; gap: .9rem; }
-  .logo {
-    width: 3rem; height: 3rem; border-radius: 50%;
-    background: conic-gradient(var(--accent) 0 45%, var(--warm) 45% 62%, var(--hot) 62% 70%, var(--line) 70% 100%);
-    display: grid; place-items: center;
-    box-shadow: 0 .5rem 2rem rgba(47, 211, 180, .3);
-  }
-  .logo::after {
-    content: ""; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--bg);
-  }
-  h1 { margin: 0; font-size: 2.2rem; letter-spacing: -.02em; }
-  .tagline { color: var(--muted); margin: 1rem 0 2.25rem; font-size: 1.1rem; }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 1rem;
-    padding: 1.5rem;
-    margin-bottom: 1.25rem;
-  }
-  .download { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
-  .btn {
-    display: inline-flex; align-items: center; gap: .6rem;
-    padding: .85rem 1.4rem; border-radius: .7rem;
-    background: linear-gradient(135deg, var(--accent), #1ea98f);
-    color: #062019; font-weight: 600; text-decoration: none;
-    box-shadow: 0 .4rem 1.5rem rgba(47, 211, 180, .3);
-    transition: transform .15s ease, box-shadow .15s ease;
-  }
-  .btn:hover { transform: translateY(-1px); box-shadow: 0 .6rem 2rem rgba(47, 211, 180, .45); }
-  .meta { color: var(--muted); font-size: .9rem; }
-  .meta strong { color: var(--text); font-weight: 600; }
-  h2 { font-size: 1.05rem; margin: 0 0 .75rem; }
-  ol, ul { margin: 0; padding-left: 1.25rem; }
-  li { margin: .35rem 0; }
-  code {
-    font-family: "Cascadia Code", Consolas, monospace; font-size: .9em;
-    background: #18232a; border: 1px solid var(--line); border-radius: .35rem; padding: .1rem .4rem;
-  }
-  .hash { word-break: break-all; font-size: .8rem; }
-  a { color: var(--accent); }
-  footer {
-    color: var(--muted); font-size: .85rem; margin-top: 2.5rem;
-    display: flex; flex-direction: column; align-items: center; gap: .9rem;
-  }
-  .joko { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; color: var(--text); text-decoration: none; }
-  .joko-name { font-size: 1.6rem; font-weight: 800; letter-spacing: .08em; }
-  .joko-sub { font-size: .75rem; letter-spacing: .3em; color: var(--muted); margin-top: .2rem; }
-  .lang-switch { position: absolute; top: 1rem; right: 1rem; }
-</style>
 </head>
-<body>
-<button type="button" class="lang-switch" data-joko-lang>EN</button>
+<body class="joko-page tools">
+<header class="site-header" data-joko-header></header>
 <main>
-  <div class="brand">
-    <div class="logo" aria-hidden="true"></div>
+  <section class="intro">
+    <p class="crumb"><a href="/#tools"><span lang="en">Tools</span><span lang="fr">Outils</span></a></p>
     <h1>PC Sensors</h1>
-  </div>
-  <p class="tagline">
-    <span lang="en">A Windows panel that shows all of your PC's hardware, temperatures first.</span>
-    <span lang="fr">Panel Windows qui montre tout le matériel de ton PC, avec les températures en tête.</span>
-  </p>
-
-  <section class="card download">
-    <div data-joko-downloads data-repo="project-sensors" data-app="pc-sensors">
-      <a class="btn" href="https://github.com/jokogames/project-sensors/releases/latest">GitHub</a>
-    </div>
-    <div class="meta">
-      Version <strong data-joko-version>__VERSION__</strong> · <span data-joko-date>__DATE__</span><br>
+    <p class="tagline">
+      <span lang="en">A Windows panel that shows all of your PC's hardware, temperatures first.</span>
+      <span lang="fr">Panel Windows qui montre tout le matériel de ton PC, avec les températures en tête.</span>
+    </p>
+    <p class="cta">
+      <a class="button" href="#download"><span lang="en">Download</span><span lang="fr">Télécharger</span></a>
+    </p>
+    <p class="note">
       <span lang="en">Windows 10 or 11, 64-bit. The installer keeps it up to date; the plain .exe runs without installing.</span>
       <span lang="fr">Windows 10 ou 11, 64 bits. L'installeur le garde à jour ; le .exe seul tourne sans installation.</span>
+    </p>
+    <div class="tags"><span>Rust</span><span>Windows</span><span class="ver" data-joko-version>__VERSION__</span></div>
+  </section>
+
+  <section class="section" id="download">
+    <header class="section-head">
+      <h2><span lang="en">Download</span><span lang="fr">Télécharger</span></h2>
+      <p>Version <strong data-joko-version>__VERSION__</strong> · <span data-joko-date>__DATE__</span></p>
+    </header>
+    <div class="card">
+      <div data-joko-downloads data-repo="project-sensors" data-app="pc-sensors">
+        <a class="button ghost" href="https://github.com/jokogames/project-sensors/releases/latest">GitHub</a>
+      </div>
     </div>
   </section>
 
-  <section class="card">
-    <h2><span lang="en">What you see</span><span lang="fr">Ce que tu y vois</span></h2>
-    <ul lang="en">
-      <li>One gauge per temperature sensor, green, orange or red, with its curve over the last two minutes.</li>
-      <li>The load of the processor, the memory, the graphics card and its VRAM.</li>
-      <li>System, motherboard, processor, memory modules, disks and their health, network, audio and devices.</li>
-    </ul>
-    <ul lang="fr">
-      <li>Une jauge par sonde de température, verte, orange ou rouge, avec sa courbe des deux dernières minutes.</li>
-      <li>La charge du processeur, de la mémoire, de la carte graphique et de sa VRAM.</li>
-      <li>Système, carte mère, processeur, barrettes de mémoire, disques et leur santé, réseau, audio et périphériques.</li>
-    </ul>
+  <section class="section" id="features">
+    <header class="section-head">
+      <h2><span lang="en">What you see</span><span lang="fr">Ce que tu y vois</span></h2>
+    </header>
+    <div class="grid">
+      <div class="card">
+        <h3><span lang="en">On the panel</span><span lang="fr">Sur le panel</span></h3>
+        <ul lang="en">
+          <li>One gauge per temperature sensor, green, orange or red, with its curve over the last two minutes.</li>
+          <li>The load of the processor, the memory, the graphics card and its VRAM.</li>
+          <li>System, motherboard, processor, memory modules, disks and their health, network, audio and devices.</li>
+        </ul>
+        <ul lang="fr">
+          <li>Une jauge par sonde de température, verte, orange ou rouge, avec sa courbe des deux dernières minutes.</li>
+          <li>La charge du processeur, de la mémoire, de la carte graphique et de sa VRAM.</li>
+          <li>Système, carte mère, processeur, barrettes de mémoire, disques et leur santé, réseau, audio et périphériques.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span lang="en">To get every temperature</span><span lang="fr">Pour avoir toutes les températures</span></h3>
+        <ul lang="en">
+          <li>The NVIDIA graphics card and the thermal zones show up at once.</li>
+          <li>Disks need administrator rights: the “Restart as admin” button.</li>
+          <li>The processor and the motherboard come from <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor">LibreHardwareMonitor</a>: start it as administrator and the panel finds its sensors by itself.</li>
+        </ul>
+        <ul lang="fr">
+          <li>La carte graphique NVIDIA et les zones thermiques s'affichent tout de suite.</li>
+          <li>Les disques demandent les droits administrateur : bouton « Relancer en admin ».</li>
+          <li>Le processeur et la carte mère viennent de <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor">LibreHardwareMonitor</a> : lance-le en administrateur et le panel trouve ses sondes tout seul.</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
-  <section class="card">
-    <h2><span lang="en">To get every temperature</span><span lang="fr">Pour avoir toutes les températures</span></h2>
-    <ul lang="en">
-      <li>The NVIDIA graphics card and the thermal zones show up at once.</li>
-      <li>Disks need administrator rights: the “Restart as admin” button.</li>
-      <li>The processor and the motherboard come from <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor">LibreHardwareMonitor</a>: start it as administrator and the panel finds its sensors by itself.</li>
-    </ul>
-    <ul lang="fr">
-      <li>La carte graphique NVIDIA et les zones thermiques s'affichent tout de suite.</li>
-      <li>Les disques demandent les droits administrateur : bouton « Relancer en admin ».</li>
-      <li>Le processeur et la carte mère viennent de <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor">LibreHardwareMonitor</a> : lance-le en administrateur et le panel trouve ses sondes tout seul.</li>
-    </ul>
-  </section>
-
-  <footer>
-    <a class="joko" href="https://jokogames.com/" aria-label="Joko Games">
-      <span class="joko-name">JOKO</span>
-      <span class="joko-sub">games</span>
-    </a>
-    <a href="https://github.com/jokogames/project-sensors"><span lang="en">Source code on GitHub</span><span lang="fr">Code source sur GitHub</span></a>
-  </footer>
+  <p class="source"><a href="https://github.com/jokogames/project-sensors"><span lang="en">Source code on GitHub</span><span lang="fr">Code source sur GitHub</span></a></p>
 </main>
+<footer class="site-footer" data-joko-footer></footer>
 </body>
 </html>
