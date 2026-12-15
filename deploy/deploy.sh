@@ -46,6 +46,7 @@ rm -rf "$stage"
 mkdir -p "$stage"
 sed -e "s|__VERSION__|$version|g" -e "s|__DATE__|$(date -u +%Y-%m-%d)|g" \
     deploy/site/index.html > "$stage/index.html"
+cp logo/logo.svg "$stage/favicon.svg"
 if $stage_only; then
     say "staged, nothing uploaded: $stage"
     exit 0
@@ -56,9 +57,10 @@ remote="$user@$host"
 say "uploading to $host"
 ssh "${ssh_opts[@]}" "$remote" "install -d -m 755 $web_dir"
 scp "${ssh_opts[@]}" "$stage/index.html" "$remote:$web_dir/.index.html.new"
+scp "${ssh_opts[@]}" "$stage/favicon.svg" "$remote:$web_dir/favicon.svg"
 # A rename is atomic: a visitor gets either the old page or the new one. The executable the page
 # once served itself is gone: the release has it.
-ssh "${ssh_opts[@]}" "$remote" "chmod 644 $web_dir/.index.html.new && mv -f $web_dir/.index.html.new $web_dir/index.html && rm -f $web_dir/*.exe && rm -rf /var/www/html/project-sensors"
+ssh "${ssh_opts[@]}" "$remote" "chmod 644 $web_dir/favicon.svg $web_dir/.index.html.new && mv -f $web_dir/.index.html.new $web_dir/index.html && rm -f $web_dir/*.exe && rm -rf /var/www/html/project-sensors"
 
 url="https://$host/sensors/"
 say "checking $url"

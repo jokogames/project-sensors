@@ -62,6 +62,11 @@ fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
             .with_title(lang::tr("PC Sensors — informations matérielles"))
+            .with_icon(eframe::egui::IconData {
+                rgba: include_bytes!("../logo/icon-64.rgba").to_vec(),
+                width: 64,
+                height: 64,
+            })
             .with_inner_size(if full_page {
                 [1366.0, 1500.0]
             } else {

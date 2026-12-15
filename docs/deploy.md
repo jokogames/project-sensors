@@ -13,7 +13,7 @@ Secrets du dépôt : `DEPLOY_HOST`, `DEPLOY_SSH_KEY` (clé privée sans phrase d
 
 ## Serveur
 
-Il suffit qu'Apache serve `/var/www/html` à la racine du site. `deploy/deploy.sh` crée `/var/www/html/project-sensors` au premier passage ; aucune configuration web n'est touchée.
+Il suffit qu'Apache serve `/var/www/html` à la racine du site. `deploy/deploy.sh` crée `/var/www/html/sensors` au premier passage ; aucune configuration web n'est touchée.
 
 ## Publication
 

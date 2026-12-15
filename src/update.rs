@@ -13,7 +13,7 @@ macro_rules! debug { ($($t:tt)*) => { if cfg!(debug_assertions) { eprintln!($($t
 use velopack::sources::GithubSource;
 use velopack::{UpdateCheck, UpdateManager, VelopackApp};
 
-const REPOSITORY: &str = "https://github.com/jokogames/project-sensors";
+const REPOSITORY: &str = "https://github.com/jokogames/sensors";
 
 /// Velopack's own moments, before anything else: when the installer, the updater or the
 /// uninstaller runs the app with its own arguments, it does what they ask and exits; on a normal
