@@ -23,17 +23,19 @@ Windows ne donne pas la température du CPU sans pilote noyau. Si LibreHardwareM
 ## Utilisation
 
 ```powershell
-cargo run --release
+./run.ps1
 ```
+
+`./run.ps1 -Test` lance les tests, `./run.ps1 -Help` liste les options.
 
 Mode console, pour diagnostiquer (build debug, car la build release n'a pas de console) :
 
 ```powershell
-cargo run -- --dump
+./run.ps1 -Debug --dump
 ```
 
 Pour capturer la fenêtre en PNG après 6 s (avec `--scroll <px>` en option) :
 
 ```powershell
-cargo run -- --screenshot capture.png
+./run.ps1 -Debug --screenshot capture.png
 ```

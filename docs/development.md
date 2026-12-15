@@ -3,10 +3,10 @@
 Prérequis : Rust stable (MSVC) et Windows 10 ou 11.
 
 ```powershell
-cargo run --release              # l'application
-cargo run -- --dump              # tout l'inventaire et les températures dans la console
-cargo run -- --screenshot a.png  # capture la fenêtre au bout de 6 s, puis quitte
-cargo run -- --screenshot b.png --scroll 500   # même chose, page défilée de 500 px
+./run.ps1                             # l'application, en release
+./run.ps1 -Debug --dump               # tout l'inventaire et les températures dans la console
+./run.ps1 -Debug --screenshot a.png   # capture la fenêtre au bout de 6 s, puis quitte
+./run.ps1 -Debug --screenshot b.png --scroll 500   # même chose, page défilée de 500 px
 ```
 
 La build release n'a pas de console (`windows_subsystem = "windows"`) : `--dump` n'affiche donc rien qu'en build debug.
@@ -16,9 +16,8 @@ La build release n'a pas de console (`windows_subsystem = "windows"`) : `--dump`
 ## Vérifications (les mêmes que la CI)
 
 ```powershell
-cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test
+./run.ps1 -Check   # format et clippy
+./run.ps1 -Test
 ```
 
 ## CI
